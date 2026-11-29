@@ -60,7 +60,7 @@ a {
   padding: 20px 40px 100px 40px;
 }
 
-/* 상어 레이어 */
+/* 상어 레이어 (index.html 전용) */
 .shark-mover {
   position: fixed;
   top: 0;
@@ -481,7 +481,7 @@ a {
 
 /* About 페이지 */
 .about-section {
-  margin-top: 20px;
+  margin-top: 0;
   width: 38%;
   min-width: 0;
 }
@@ -546,14 +546,14 @@ a {
 
 /* Contact 페이지 */
 .contact-section {
-  margin-top: 20px;
+  margin-top: 0;
 }
 
 .contact-list {
   display: grid;
   grid-template-columns: 100px 1fr;
-  row-gap: 12px;
-  column-gap: 16px;
+  row-gap: 8px;
+  column-gap: 24px;
 }
 
 .contact-label {
@@ -700,7 +700,7 @@ a {
   }
 
   .contact-list {
-    grid-template-columns: 80px 1fr;
-    column-gap: 12px;
-  }
+  grid-template-columns: 90px 1fr;
+  column-gap: 16px;
+}
 }
