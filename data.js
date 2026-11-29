@@ -204,3 +204,16 @@ const PROJECTS = [
     detailSubtitle: "02"
   }
 ];
+
+// AUTO-INSIGHT-IMAGES-START
+const INSIGHT_IMAGES = {
+  "insight-02": ["images/Insight/02/02.jpg", "images/Insight/02/03.jpg"],
+  "insight-04": ["images/Insight/04/02.jpg", "images/Insight/04/03.jpg", "images/Insight/04/04.jpg"],
+  "insight-06": ["images/Insight/06/02.jpg", "images/Insight/06/03.jpg"],
+  "insight-08": ["images/Insight/08/02.jpg", "images/Insight/08/03.jpg", "images/Insight/08/04.jpg"],
+  "insight-10": ["images/Insight/10/02.jpg", "images/Insight/10/03.jpg", "images/Insight/10/04.jpg"],
+  "insight-12": ["images/Insight/12/02.jpg", "images/Insight/12/03.jpg", "images/Insight/12/04.jpg", "images/Insight/12/05.jpg"],
+  "insight-18": ["images/Insight/18/02.jpg", "images/Insight/18/03.jpg", "images/Insight/18/04.jpg", "images/Insight/18/05.jpg", "images/Insight/18/06.jpg", "images/Insight/18/07.jpg"],
+  "insight-20": ["images/Insight/20/02.jpg", "images/Insight/20/03.jpg", "images/Insight/20/04.jpg", "images/Insight/20/05.jpg"]
+};
+// AUTO-INSIGHT-IMAGES-END
