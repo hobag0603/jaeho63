@@ -227,25 +227,6 @@ a {
   color: #111111;
 }
 
-.project-back-link {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.project-next-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 45%;
-  min-width: 0;
-}
-
-.project-next-link .next-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* 대표 이미지(좌측 38%) + 우측 상세 정보 */
 .project-lead-grid {
   display: grid;
@@ -354,6 +335,18 @@ a {
 .md-content strong {
   font-weight: 600;
   color: #111111;
+}
+
+.md-content ul,
+.md-content ol {
+  color: #333333;
+  line-height: 1.8;
+  margin: 0 0 24px 0;
+  padding-left: 18px;
+}
+
+.md-content li {
+  margin-bottom: 4px;
 }
 
 /* 대표·본문 이미지 세로 상한선 (너비 상한선의 61%) 및 확대 커서 */
@@ -623,6 +616,12 @@ a {
     row-gap: 32px;
   }
 
+  .project-sticky-nav {
+    top: 58px;
+    left: 20px;
+    right: 20px;
+  }
+
   .project-lead-grid,
   .project-detail.is-insight .project-lead-grid {
     grid-template-columns: 1fr;
@@ -703,15 +702,5 @@ a {
   .contact-list {
     grid-template-columns: 80px 1fr;
     column-gap: 12px;
-  }
-
-  .project-sticky-nav {
-    top: 58px;
-    left: 20px;
-    right: 20px;
-  }
-
-  .project-next-link {
-    max-width: 55%;
   }
 }

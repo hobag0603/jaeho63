@@ -150,56 +150,56 @@ const PROJECTS = [
   {
     id: "insight-20",
     path: "Insight/20",
-    title: "구조와 디자인 사이 — 그릇장을 만들면서",
+    title: "Notes on Furniture",
     subtitle: "2026 / Concrete Baguette",
     detailSubtitle: "20"
   },
   {
     id: "insight-18",
     path: "Insight/18",
-    title: "건축이 도시에서 작동하는 태도",
+    title: "How Architecture Operates in the City",
     subtitle: "2026 / Concrete Baguette",
     detailSubtitle: "18"
   },
   {
     id: "insight-12",
     path: "Insight/12",
-    title: "건축의 본질, 쉘터로서의 역할",
+    title: "The Paradox of Communication",
     subtitle: "2026 / Concrete Baguette",
     detailSubtitle: "12"
   },
   {
     id: "insight-10",
     path: "Insight/10",
-    title: "아돌프 로스와 정직한 물성",
+    title: "Is Ornament a Crime?",
     subtitle: "2026 / Concrete Baguette",
     detailSubtitle: "10"
   },
   {
     id: "insight-08",
     path: "Insight/08",
-    title: "덜어냄의 가치 — 미스와 디터 람스",
+    title: "Less is more / Less, but better",
     subtitle: "2026 / Concrete Baguette",
     detailSubtitle: "08"
   },
   {
     id: "insight-06",
     path: "Insight/06",
-    title: "박조건축과 한국성의 이식",
+    title: "朴朝Architecture",
     subtitle: "2026 / Concrete Baguette",
     detailSubtitle: "06"
   },
   {
     id: "insight-04",
     path: "Insight/04",
-    title: "재료의 본질을 꿰뚫는 태도",
+    title: "Le Corbusier and Mies van der Rohe",
     subtitle: "2026 / Concrete Baguette",
     detailSubtitle: "04"
   },
   {
     id: "insight-02",
     path: "Insight/02",
-    title: "엔조 마리와 오픈소스 가구",
+    title: "Did Enzo Mari's Open-Source Furniture Fail?",
     subtitle: "2026 / Concrete Baguette",
     detailSubtitle: "02"
   }
