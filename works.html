@@ -26,39 +26,53 @@
   <script src="data.js"></script>
   <script>
     const container = document.getElementById("works-container");
+    const openKey = new URLSearchParams(window.location.search).get("open");
 
     const sections = [
-      { title: "Academic", filter: p => p.id.startsWith("studio-") },
-      { title: "Archive", filter: p => p.id.startsWith("archive-") },
-      { title: "Competition", filter: p => p.id.startsWith("comp-") }
+      { key: "academic", title: "Academic", filter: p => p.id.startsWith("studio-") },
+      { key: "archive", title: "Archive", filter: p => p.id.startsWith("archive-") },
+      { key: "competition", title: "Competition", filter: p => p.id.startsWith("comp-") },
+      { key: "insight", title: "Insight", filter: p => p.id.startsWith("insight-") }
     ];
 
     container.innerHTML = sections.map(sec => {
       const items = PROJECTS.filter(sec.filter);
       if (items.length === 0) return "";
 
-      const cards = items.map(p => `
-        <a href="project.html?id=${p.id}" class="work-card">
-          <div class="thumb-wrap">
-            <span class="thumb-placeholder">준비중</span>
-            <img src="${encodeURI(p.mainImage)}" alt="${p.title}" onerror="this.style.display='none'">
-          </div>
-          <div class="work-info">
-            <div class="work-title">${p.title}</div>
-            <div class="work-sub">${p.subtitle || p.category}</div>
-          </div>
-        </a>
-      `).join("");
+      const cards = items.map(p => {
+        const thumb = p.mainImage || (p.path ? `images/${p.path}/thumb.jpg` : "");
+        return `
+          <a href="project.html?id=${p.id}" class="work-card">
+            <div class="thumb-wrap">
+              <span class="thumb-placeholder">준비중</span>
+              ${thumb ? `<img src="${encodeURI(thumb)}" alt="${p.title}" onerror="this.style.display='none'">` : ""}
+            </div>
+            <div class="work-info">
+              <div class="work-title">${p.title}</div>
+              <div class="work-sub">${p.subtitle || ""}</div>
+            </div>
+          </a>
+        `;
+      }).join("");
+
+      const collapsedClass = openKey === sec.key ? "" : " is-collapsed";
 
       return `
-        <section class="work-section">
+        <section class="work-section${collapsedClass}">
           <h2 class="section-title">${sec.title}</h2>
           <div class="work-grid">${cards}</div>
         </section>
       `;
     }).join("");
+
+    document.addEventListener("click", (e) => {
+      const title = e.target.closest(".section-title");
+      if (!title) return;
+      const section = title.closest(".work-section");
+      if (!section) return;
+      section.classList.toggle("is-collapsed");
+    });
   </script>
   <script src="shark.js"></script>
-
 </body>
 </html>

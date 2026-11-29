@@ -1,145 +1,206 @@
 const PROJECTS = [
   {
     id: "studio-01",
-    category: "ACADEMIC (5-1)",
-    title: "Gyeongju Bomun Arts Complex",
-    subtitle: "5-1 Studio / Architectural Design",
-    mainImage: "images/Academic/5-1/thumb.jpg",
-    mdFile: "posts/Academic/5-1.md",
-    details: [
-      { label: "Program", value: "숙박시설, 극장, 사무실, 전시시설 등" },
-      { label: "Site", value: "경상북도 경주시 신평동 375 일대" },
-      { label: "Year", value: "2025" },
-      { label: "Tools", value: "Sketchup, Enscape, photoshop" }
-    ]
+    path: "Academic/5-1",
+    title: "Spatial Succession of Korean Traditional Architecture",
+    subtitle: "2025 / Graduation Design",
+    detailSubtitle: "Gyeongju Bomun Arts Complex",
+    details: {
+      "Project Type": "Academic (5-1) / Graduation Design",
+      Duration: "2025",
+      Site: "375 Sinpyeong-dong, Gyeongju-si, Gyeongsangbuk-do",
+      Program: "Accommodation, Theater, Office, Exhibition",
+      Role: "-",
+      Tools: "SketchUp, Enscape, Photoshop"
+    }
   },
   {
     id: "studio-02",
-    category: "ACADEMIC (4-2)",
-    title: "Studio Project 02",
-    subtitle: "4-2 Studio / Renovation & Extension",
-    mainImage: "images/Academic/4-2/thumb.jpg",
-    mdFile: "posts/Academic/4-2.md",
-    details: [
-      { label: "Program", value: "Community Center Renovation" },
-      { label: "Site", value: "Suseong-gu, Daegu" },
-      { label: "Year", value: "2025" }
-    ]
+    path: "Academic/4-2",
+    title: "Reclaiming Lost Residential Courtyards in the Public Realm",
+    subtitle: "2024 / Renovation",
+    details: {
+      "Project Type": "Academic (4-2) / Renovation",
+      Duration: "2024",
+      Site: "Suseong-gu, Daegu",
+      Program: "Community Center Renovation",
+      Role: "-"
+    }
   },
   {
     id: "studio-03",
-    category: "ACADEMIC (3-2)",
-    title: "Studio Project 03",
-    subtitle: "3-2 Studio / Urban Masterplan",
-    mainImage: "images/Academic/3-2/thumb.jpg",
-    mdFile: "posts/Academic/3-2.md",
-    details: [
-      { label: "Program", value: "Urban Park Masterplan" },
-      { label: "Site", value: "Daegu" },
-      { label: "Year", value: "2024" }
-    ]
+    path: "Academic/3-2",
+    title: "Daegu Gyeongbu Line Greening Simulation",
+    subtitle: "2023 / Urban Design",
+    details: {
+      "Project Type": "Academic (3-2) / Urban Design",
+      Duration: "2023",
+      Site: "Daegu",
+      Program: "Urban Park Masterplan",
+      Role: "-"
+    }
   },
   {
     id: "studio-04",
-    category: "ACADEMIC (2-2)",
-    title: "Studio Project 04",
-    subtitle: "2-2 Studio / Architectural Design",
-    mainImage: "images/Academic/2-2/thumb.jpg",
-    mdFile: "posts/Academic/2-2.md",
-    details: [
-      { label: "Program", value: "" },
-      { label: "Site", value: "" },
-      { label: "Year", value: "2023" }
-    ]
+    path: "Academic/2-2",
+    title: "Suseongmot Promenade Art Museum",
+    subtitle: "2022 / Art Museum Design",
+    details: {
+      "Project Type": "Academic (2-2) / Art Museum Design",
+      Duration: "2022",
+      Site: "Suseongmot, Daegu",
+      Program: "Art Museum",
+      Role: "-"
+    }
   },
   {
     id: "studio-05",
-    category: "ACADEMIC (1-2)",
-    title: "Studio Project 05",
-    subtitle: "1-2 Studio / Architectural Design",
-    mainImage: "images/Academic/1-2/thumb.jpg",
-    mdFile: "posts/Academic/1-2.md",
-    details: [
-      { label: "Program", value: "" },
-      { label: "Site", value: "" },
-      { label: "Year", value: "2022" }
-    ]
+    path: "Academic/1-2",
+    title: "jaeho('s)tudio",
+    subtitle: "2019 / Personal Studio Design",
+    details: {
+      "Project Type": "Academic (1-2) / Personal Studio Design",
+      Duration: "2019",
+      Site: "-",
+      Program: "Personal Studio",
+      Role: "-"
+    }
   },
   {
     id: "archive-01",
-    category: "ARCHIVE",
+    path: "Archive/Pangrim Gumi Factory",
     title: "Pangrim Gumi Factory",
-    subtitle: "Modern Architecture Archiving",
-    mainImage: "images/Archive/Pangrim Gumi Factory/thumb.jpg",
-    mdFile: "posts/Archive/Pangrim Gumi Factory.md",
-    details: [
-      { label: "Type", value: "Modern Architecture Archiving" },
-      { label: "Location", value: "Gumi" },
-      { label: "Year", value: "2026" }
-    ]
+    subtitle: "2026 / Modern Architecture Archiving",
+    details: {
+      "Project Type": "Archive / Modern Architecture Archiving",
+      Duration: "2026.04 — 2026.06",
+      Site: "Gumi",
+      Program: "Modern Architecture Archiving",
+      Role: "-"
+    }
   },
   {
     id: "archive-02",
-    category: "ARCHIVE",
+    path: "Archive/Yukbuchon",
     title: "Yukbuchon",
-    subtitle: "Modern Architecture Archiving",
-    mainImage: "images/Archive/Yukbuchon/thumb.jpg",
-    mdFile: "posts/Archive/Yukbuchon.md",
-    details: [
-      { label: "Type", value: "Modern Architecture Archiving" },
-      { label: "Location", value: "Gyeongju" },
-      { label: "Year", value: "2026" }
-    ]
-  },
-  {
-    id: "comp-01",
-    category: "COMPETITION",
-    title: "DGID",
-    subtitle: "Architectural Competition",
-    mainImage: "images/Competition/DGID/thumb.jpg",
-    mdFile: "posts/Competition/DGID.md",
-    details: [
-      { label: "Organizer", value: "" },
-      { label: "Site", value: "" },
-      { label: "Year", value: "2026" }
-    ]
-  },
-  {
-    id: "comp-02",
-    category: "COMPETITION",
-    title: "Gunsan",
-    subtitle: "Architectural Competition",
-    mainImage: "images/Competition/Gunsan/thumb.jpg",
-    mdFile: "posts/Competition/Gunsan.md",
-    details: [
-      { label: "Organizer", value: "" },
-      { label: "Site", value: "Gunsan" },
-      { label: "Year", value: "2026" }
-    ]
-  },
-  {
-    id: "comp-03",
-    category: "COMPETITION",
-    title: "La Madreselva",
-    subtitle: "TerraViva Competition",
-    mainImage: "images/Competition/MSL/thumb.jpg",
-    mdFile: "posts/Competition/MSL.md",
-    details: [
-      { label: "Organizer", value: "TerraViva Competitions" },
-      { label: "Year", value: "2026" }
-    ]
+    subtitle: "2024 / Modern Architecture Archiving",
+    details: {
+      "Project Type": "Archive / Modern Architecture Archiving",
+      Duration: "2024.07 — 2024.08",
+      Site: "Gyeongju",
+      Program: "Modern Architecture Archiving",
+      Role: "-"
+    }
   },
   {
     id: "comp-04",
-    category: "COMPETITION",
-    title: "Re-Gen Gorizia",
-    subtitle: "TerraViva Competition — Finalist",
-    mainImage: "images/Competition/RGG/thumb.jpg",
-    mdFile: "posts/Competition/RGG.md",
-    details: [
-      { label: "Organizer", value: "TerraViva Competitions" },
-      { label: "Result", value: "Finalist" },
-      { label: "Year", value: "2026" }
-    ]
+    path: "Competition/RGG",
+    title: "NETWORK CONSTRUCTION",
+    subtitle: "2026 / Urban Park Design",
+    detailSubtitle: "Re-Gen Gorizia",
+    details: {
+      "Project Type": "Competition / TerraViva Competitions",
+      Duration: "2026",
+      Site: "-",
+      Program: "Urban Park Design",
+      Role: "-",
+      Result: "Finalist"
+    }
+  },
+  {
+    id: "comp-03",
+    path: "Competition/MSL",
+    title: "GAUCHO DAY RETREAT",
+    subtitle: "2025 / Renovation & Accommodation Design",
+    detailSubtitle: "La Madreselva",
+    details: {
+      "Project Type": "Competition / TerraViva Competitions",
+      Duration: "2025",
+      Site: "-",
+      Program: "Renovation & Accommodation Design",
+      Role: "-"
+    }
+  },
+  {
+    id: "comp-02",
+    path: "Competition/Gunsan",
+    title: "Binhaewon Renovation",
+    subtitle: "2025 / Renovation",
+    details: {
+      "Project Type": "Competition / Renovation",
+      Duration: "2025",
+      Site: "Gunsan",
+      Program: "Renovation",
+      Role: "-"
+    }
+  },
+  {
+    id: "comp-01",
+    path: "Competition/DGID",
+    title: "Green Smart School Remodeling",
+    subtitle: "2024 / Interior Design",
+    details: {
+      "Project Type": "Competition / Interior Design",
+      Duration: "2024",
+      Site: "-",
+      Program: "Interior Design",
+      Role: "-"
+    }
+  },
+  {
+    id: "insight-20",
+    path: "Insight/20",
+    title: "구조와 디자인 사이 — 그릇장을 만들면서",
+    subtitle: "2026 / Concrete Baguette",
+    detailSubtitle: "20"
+  },
+  {
+    id: "insight-18",
+    path: "Insight/18",
+    title: "건축이 도시에서 작동하는 태도",
+    subtitle: "2026 / Concrete Baguette",
+    detailSubtitle: "18"
+  },
+  {
+    id: "insight-12",
+    path: "Insight/12",
+    title: "건축의 본질, 쉘터로서의 역할",
+    subtitle: "2026 / Concrete Baguette",
+    detailSubtitle: "12"
+  },
+  {
+    id: "insight-10",
+    path: "Insight/10",
+    title: "아돌프 로스와 정직한 물성",
+    subtitle: "2026 / Concrete Baguette",
+    detailSubtitle: "10"
+  },
+  {
+    id: "insight-08",
+    path: "Insight/08",
+    title: "덜어냄의 가치 — 미스와 디터 람스",
+    subtitle: "2026 / Concrete Baguette",
+    detailSubtitle: "08"
+  },
+  {
+    id: "insight-06",
+    path: "Insight/06",
+    title: "박조건축과 한국성의 이식",
+    subtitle: "2026 / Concrete Baguette",
+    detailSubtitle: "06"
+  },
+  {
+    id: "insight-04",
+    path: "Insight/04",
+    title: "재료의 본질을 꿰뚫는 태도",
+    subtitle: "2026 / Concrete Baguette",
+    detailSubtitle: "04"
+  },
+  {
+    id: "insight-02",
+    path: "Insight/02",
+    title: "엔조 마리와 오픈소스 가구",
+    subtitle: "2026 / Concrete Baguette",
+    detailSubtitle: "02"
   }
 ];
