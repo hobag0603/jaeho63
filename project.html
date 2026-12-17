@@ -299,9 +299,10 @@
       }
 
       const detailsEl = document.getElementById("p-details");
-      const detailEntries = Array.isArray(project.details)
+      const detailEntries = (Array.isArray(project.details)
         ? project.details.map(d => [d.label, d.value])
-        : Object.entries(project.details || {});
+        : Object.entries(project.details || {}))
+        .filter(([, value]) => value && String(value).trim() !== "-");
 
       if (detailEntries.length > 0) {
         detailsEl.innerHTML = detailEntries.map(([label, value]) => `
@@ -315,6 +316,46 @@
       }
 
       buildGallery();
+
+      function formatEditorialMedia(mdBody) {
+        if (isInsightProject) return;
+
+        // Convert image-only paragraphs into .media-row blocks (explicit Markdown grouping)
+        const paragraphs = Array.from(mdBody.querySelectorAll("p"));
+        paragraphs.forEach(p => {
+          const imgs = Array.from(p.querySelectorAll("img"));
+          if (imgs.length === 0) return;
+
+          const hasOtherContent = Array.from(p.childNodes).some(node => {
+            if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim().length > 0;
+            if (node.nodeType === Node.ELEMENT_NODE) return node.tagName !== "IMG" && node.tagName !== "BR";
+            return false;
+          });
+          if (hasOtherContent) return;
+
+          const row = document.createElement("div");
+          const colCount = Math.min(imgs.length, 3);
+          row.className = `media-row cols-${colCount}`;
+          imgs.forEach(img => row.appendChild(img));
+          p.replaceWith(row);
+        });
+
+        // Cap only genuinely tall portrait single images cleanly to text-column width (independent of viewport vh)
+        const classifySingle = (row, img) => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            if (img.naturalWidth / img.naturalHeight < 0.75) {
+              row.classList.add("is-portrait");
+            }
+          }
+        };
+
+        mdBody.querySelectorAll(".media-row.cols-1").forEach(row => {
+          const img = row.querySelector("img");
+          if (!img) return;
+          if (img.complete) classifySingle(row, img);
+          else img.addEventListener("load", () => classifySingle(row, img), { once: true });
+        });
+      }
 
       const mdPath = project.mdFile || (project.path ? `posts/${project.path}.md` : "");
       if (mdPath) {
@@ -330,8 +371,9 @@
             mdBody.innerHTML = marked.parse(safeMd);
             mdBody.querySelectorAll("img").forEach((img, idx) => {
               img.decoding = "async";
-              if (idx > 0) img.loading = "lazy";
+              if (idx > 3) img.loading = "lazy";
             });
+            formatEditorialMedia(mdBody);
             buildGallery();
           })
           .catch(() => {});

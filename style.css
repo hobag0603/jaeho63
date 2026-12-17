@@ -101,48 +101,39 @@ a {
   color: #888888;
 }
 
-/* 카테고리 단락 (works.html) */
-.work-section {
-  margin-bottom: 84px;
+/* 카테고리 탭 내비게이션 (works.html, 스크롤 고정) */
+.works-nav {
+  position: fixed;
+  top: 76px;
+  left: 40px;
+  right: 40px;
+  z-index: 90;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  pointer-events: none;
 }
 
-.work-section.is-collapsed {
-  margin-bottom: 24px;
-}
-
-.work-section:last-child {
-  margin-bottom: 0;
-}
-
-.section-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
+.works-tab {
+  pointer-events: auto;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
   color: #111111;
   cursor: pointer;
   user-select: none;
 }
 
-.section-title::after {
-  content: "−";
-  color: #888888;
-}
-
-.work-section.is-collapsed .section-title {
-  margin-bottom: 0;
-}
-
-.work-section.is-collapsed .section-title::after {
-  content: "+";
-}
-
-.work-section.is-collapsed .work-grid {
-  display: none;
+.works-tab:hover,
+.works-tab.active {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* 5열 작업물 그리드 */
 .work-grid {
+  margin-top: 28px;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   column-gap: 20px;
@@ -225,13 +216,13 @@ a {
   color: #111111;
 }
 
-/* 대표 이미지(좌측 38%) + 우측 상세 정보 */
+/* 대표 이미지(좌측 56%) + 우측 상세 정보 */
 .project-lead-grid {
   display: grid;
-  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 56%) minmax(0, 1fr);
   gap: 48px;
   align-items: start;
-  margin-bottom: 72px;
+  margin-bottom: 56px;
 }
 
 .project-lead-media {
@@ -292,11 +283,21 @@ a {
   color: #111111;
 }
 
-/* 마크다운 본문 영역 (좌측 38% 정렬) */
+/* 마크다운 본문 영역 (1-up / 2-up 에디토리얼 그리드) */
 .project-body-column {
-  width: 38%;
+  width: 100%;
+  max-width: 1200px;
   min-width: 0;
-  container-type: inline-size;
+}
+
+.project-body-column .md-content > p,
+.project-body-column .md-content > h1,
+.project-body-column .md-content > h2,
+.project-body-column .md-content > h3,
+.project-body-column .md-content > ul,
+.project-body-column .md-content > ol,
+.project-body-column .md-content > blockquote {
+  max-width: 560px;
 }
 
 /* Insight 상세 레이아웃 (좌측 이미지 38% + 우측 본문 38%) */
@@ -327,7 +328,48 @@ a {
 }
 
 .md-content p:has(img) {
-  margin-bottom: 72px;
+  margin-bottom: 36px;
+}
+
+.md-content .media-row {
+  display: grid;
+  gap: 20px;
+  margin: 0 0 36px 0;
+  align-items: end;
+}
+
+.md-content .media-row.cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.md-content .media-row.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.md-content .media-row.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.md-content .media-row img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  border-radius: 4px;
+  cursor: zoom-in;
+}
+
+.md-content .media-row.cols-1 img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+.md-content .media-row.cols-1.is-portrait img {
+  max-width: 560px;
 }
 
 .md-content strong {
@@ -347,14 +389,13 @@ a {
   margin-bottom: 4px;
 }
 
-/* 대표·본문 이미지 세로 상한선 (너비 상한선의 61%) 및 확대 커서 */
+/* 대표·본문 이미지 기본 스타일 및 확대 커서 */
 .project-figure img,
 .md-content img {
   display: block;
-  width: auto;
+  width: 100%;
   max-width: 100%;
   height: auto;
-  max-height: 61cqw;
   margin: 0;
   border-radius: 4px;
   cursor: zoom-in;
@@ -601,11 +642,15 @@ a {
     padding: 0 20px;
   }
 
-  .work-section {
-    margin-bottom: 60px;
+  .works-nav {
+    top: 58px;
+    left: 20px;
+    right: 20px;
+    gap: 18px;
   }
 
   .work-grid {
+    margin-top: 28px;
     grid-template-columns: 1fr;
     row-gap: 32px;
   }
@@ -636,7 +681,16 @@ a {
   }
 
   .md-content p:has(img) {
-    margin-bottom: 48px;
+    margin-bottom: 24px;
+  }
+
+  .md-content .media-row {
+    margin-bottom: 24px;
+    gap: 10px;
+  }
+
+  .md-content .media-row.cols-3 {
+    gap: 8px;
   }
 
   .project-gallery-section {

@@ -39,17 +39,40 @@
     };
 
     const sections = [
-      { key: "academic", title: "Academic", filter: p => p.id.startsWith("studio-") },
-      { key: "archive", title: "Archive", filter: p => p.id.startsWith("archive-") },
-      { key: "competition", title: "Competition", filter: p => p.id.startsWith("comp-") },
-      { key: "insight", title: "Insight", filter: p => p.id.startsWith("insight-") }
+      { key: "academic", title: "academic", filter: p => p.id.startsWith("studio-") },
+      { key: "archive", title: "archive", filter: p => p.id.startsWith("archive-") },
+      { key: "competition", title: "competition", filter: p => p.id.startsWith("comp-") },
+      { key: "insight", title: "insight", filter: p => p.id.startsWith("insight-") }
     ];
 
-    container.innerHTML = sections.map(sec => {
-      const items = PROJECTS.filter(sec.filter);
-      if (items.length === 0) return "";
+    let activeKey = sections.some(s => s.key === openKey) ? openKey : sections[0].key;
 
-      const cards = items.map(p => {
+    container.innerHTML = `
+      <nav class="works-nav" aria-label="작업 카테고리" role="tablist">
+        ${sections.map(sec => `
+          <button type="button" class="works-tab${sec.key === activeKey ? " active" : ""}" data-key="${sec.key}" role="tab" aria-selected="${sec.key === activeKey}">
+            ${sec.title}
+          </button>
+        `).join("")}
+      </nav>
+      <div class="work-grid" id="works-grid" role="tabpanel"></div>
+    `;
+
+    const grid = document.getElementById("works-grid");
+    const tabs = Array.from(container.querySelectorAll(".works-tab"));
+
+    function renderCategory(key) {
+      const sec = sections.find(s => s.key === key) || sections[0];
+      activeKey = sec.key;
+
+      tabs.forEach(btn => {
+        const isActive = btn.dataset.key === activeKey;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+
+      const items = PROJECTS.filter(sec.filter);
+      grid.innerHTML = items.map(p => {
         const fallbackThumb = p.mainImage || (p.path ? `images/${p.path}/thumb.jpg` : "");
         const fastThumb = toThumbWebp(fallbackThumb);
         const safeTitle = escapeHtml(p.title);
@@ -67,23 +90,19 @@
           </a>
         `;
       }).join("");
+    }
 
-      const collapsedClass = openKey === sec.key ? "" : " is-collapsed";
+    renderCategory(activeKey);
 
-      return `
-        <section class="work-section${collapsedClass}">
-          <h2 class="section-title">${sec.title}</h2>
-          <div class="work-grid">${cards}</div>
-        </section>
-      `;
-    }).join("");
-
-    document.addEventListener("click", (e) => {
-      const title = e.target.closest(".section-title");
-      if (!title) return;
-      const section = title.closest(".work-section");
-      if (!section) return;
-      section.classList.toggle("is-collapsed");
+    container.addEventListener("click", (e) => {
+      const tab = e.target.closest(".works-tab");
+      if (!tab) return;
+      const key = tab.dataset.key;
+      if (!key || key === activeKey) return;
+      renderCategory(key);
+      const url = new URL(window.location.href);
+      url.searchParams.set("open", key);
+      history.replaceState(null, "", url);
     });
   </script>
 </body>
