@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>works — park jaeho</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,6 +26,18 @@
     const container = document.getElementById("works-container");
     const openKey = new URLSearchParams(window.location.search).get("open");
 
+    const escapeHtml = (str) => String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    const toThumbWebp = (path) => {
+      if (!path || !path.startsWith("images/")) return path;
+      return `images/_thumbs/${path.slice("images/".length).replace(/\.(jpe?g|png)$/i, ".webp")}`;
+    };
+
     const sections = [
       { key: "academic", title: "Academic", filter: p => p.id.startsWith("studio-") },
       { key: "archive", title: "Archive", filter: p => p.id.startsWith("archive-") },
@@ -36,16 +50,19 @@
       if (items.length === 0) return "";
 
       const cards = items.map(p => {
-        const thumb = p.mainImage || (p.path ? `images/${p.path}/thumb.jpg` : "");
+        const fallbackThumb = p.mainImage || (p.path ? `images/${p.path}/thumb.jpg` : "");
+        const fastThumb = toThumbWebp(fallbackThumb);
+        const safeTitle = escapeHtml(p.title);
+        const safeSub = escapeHtml(p.subtitle || "");
         return `
-          <a href="project.html?id=${p.id}" class="work-card">
+          <a href="project.html?id=${encodeURIComponent(p.id)}" class="work-card">
             <div class="thumb-wrap">
               <span class="thumb-placeholder">준비중</span>
-              ${thumb ? `<img src="${encodeURI(thumb)}" alt="${p.title}" onerror="this.style.display='none'">` : ""}
+              ${fallbackThumb ? `<img src="${encodeURI(fastThumb)}" data-fallback="${encodeURI(fallbackThumb)}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fallback;}else{this.style.display='none';}">` : ""}
             </div>
             <div class="work-info">
-              <div class="work-title">${p.title}</div>
-              <div class="work-sub">${p.subtitle || ""}</div>
+              <div class="work-title">${safeTitle}</div>
+              <div class="work-sub">${safeSub}</div>
             </div>
           </a>
         `;

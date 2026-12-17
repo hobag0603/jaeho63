@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project — Park Jaeho</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
   <header class="header">
@@ -27,7 +28,7 @@
       <div class="project-lead-grid">
         <div class="project-lead-media">
           <figure class="project-figure has-img">
-            <img id="p-main-img" src="" alt="">
+            <img id="p-main-img" src="" alt="" decoding="async" fetchpriority="high">
           </figure>
         </div>
 
@@ -58,8 +59,15 @@
     <div class="lightbox-counter" id="lightbox-counter"></div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
   <script src="data.js"></script>
   <script>
+    const escapeHtml = (str) => String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
     const project = PROJECTS.find(p => p.id === id) || PROJECTS[0];
@@ -112,7 +120,7 @@
       gallerySection.style.display = "block";
       galleryGrid.innerHTML = galleryItems.map((item, idx) => `
         <button type="button" class="gallery-item" data-gallery-index="${idx}" aria-label="이미지 ${idx + 1} 확대">
-          <img src="${item.src}" alt="${item.alt}" loading="lazy">
+          <img src="${item.src}" alt="${escapeHtml(item.alt)}" loading="lazy" decoding="async">
         </button>
       `).join("");
     }
@@ -298,8 +306,8 @@
       if (detailEntries.length > 0) {
         detailsEl.innerHTML = detailEntries.map(([label, value]) => `
           <div class="detail-item">
-            <div class="detail-label">${label}</div>
-            <div class="detail-value">${value}</div>
+            <div class="detail-label">${escapeHtml(label)}</div>
+            <div class="detail-value">${escapeHtml(value)}</div>
           </div>
         `).join("");
       } else {
@@ -318,7 +326,12 @@
               const cleanUrl = url.trim().replace(/^(\.\.\/)+|^\/+/, "");
               return `![${alt}](${encodeURI(cleanUrl)})`;
             });
-            document.getElementById("p-md-body").innerHTML = marked.parse(safeMd);
+            const mdBody = document.getElementById("p-md-body");
+            mdBody.innerHTML = marked.parse(safeMd);
+            mdBody.querySelectorAll("img").forEach((img, idx) => {
+              img.decoding = "async";
+              if (idx > 0) img.loading = "lazy";
+            });
             buildGallery();
           })
           .catch(() => {});

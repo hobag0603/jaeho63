@@ -148,31 +148,74 @@
     } catch (e) {}
   }
 
+  const sharkImg = shark.querySelector('img');
+  let bounds = {
+    isMobile: false,
+    minX: 112,
+    maxX: Math.max(112, (window.innerWidth || 1000) - 112),
+    minY: 80,
+    maxY: Math.max(80, (window.innerHeight || 800) - 62)
+  };
+
+  function updateBounds() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (vw === 0 || vh === 0) return;
+
+    const isMobile = vw <= 768;
+    const halfW = (shark.offsetWidth / 2) || (isMobile ? 50 : 100);
+    const halfH = (shark.offsetHeight / 2) || (isMobile ? 25 : 50);
+    const textBottom = brand ? brand.getBoundingClientRect().bottom : 0;
+
+    const minX = halfW + CONFIG.edgeMargin;
+    const maxX = Math.max(minX, vw - halfW - CONFIG.edgeMargin);
+    const minY = isBackgroundMode ? (halfH + CONFIG.edgeMargin) : (textBottom + halfH + CONFIG.topMargin);
+    const maxY = Math.max(minY, vh - halfH - CONFIG.edgeMargin);
+
+    bounds = { isMobile, minX, maxX, minY, maxY };
+  }
+
+  updateBounds();
+  window.addEventListener('resize', updateBounds, { passive: true });
+  if (sharkImg && !sharkImg.complete) {
+    sharkImg.addEventListener('load', updateBounds, { once: true });
+  }
+
   window.addEventListener('pagehide', saveSharkState);
 
   let lastTime = null;
-  let saveCounter = 0;
+  let rafId = null;
+
+  function scheduleNextFrame() {
+    if (rafId === null && !document.hidden) {
+      rafId = requestAnimationFrame(animate);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      saveSharkState();
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastTime = null;
+    } else {
+      updateBounds();
+      scheduleNextFrame();
+    }
+  });
 
   function animate(now) {
+    rafId = null;
+    if (document.hidden) return;
+
     const timestamp = Number.isFinite(now) ? now : performance.now();
     if (lastTime === null) lastTime = timestamp;
     const dt = Math.max(0, Math.min(2, (timestamp - lastTime) / 16.667));
     lastTime = timestamp;
 
-    if (window.innerWidth === 0 || window.innerHeight === 0) {
-      requestAnimationFrame(animate);
-      return;
-    }
-
-    const isMobile = window.innerWidth <= 768;
-    const halfW = (shark.offsetWidth / 2) || (isMobile ? 50 : 100);
-    const halfH = (shark.offsetHeight / 2) || (isMobile ? 25 : 50);
-
-    const textBottom = brand ? brand.getBoundingClientRect().bottom : 0;
-    const minX = halfW + CONFIG.edgeMargin;
-    const maxX = Math.max(minX, window.innerWidth - halfW - CONFIG.edgeMargin);
-    const minY = isBackgroundMode ? (halfH + CONFIG.edgeMargin) : (textBottom + halfH + CONFIG.topMargin);
-    const maxY = Math.max(minY, window.innerHeight - halfH - CONFIG.edgeMargin);
+    const { isMobile, minX, maxX, minY, maxY } = bounds;
 
     // 이상치 감지 시 중앙으로 자동 복구
     if (
@@ -308,13 +351,8 @@
 
     shark.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%) scaleX(${currentScaleX}) rotate(${currentPitch}rad)`;
 
-    if (++saveCounter >= 15) {
-      saveSharkState();
-      saveCounter = 0;
-    }
-
-    requestAnimationFrame(animate);
+    scheduleNextFrame();
   }
 
-  requestAnimationFrame(animate);
+  scheduleNextFrame();
 })();
