@@ -149,8 +149,6 @@ a {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background-color: #f2f2f2;
-  border-radius: 4px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -234,7 +232,6 @@ a {
 .project-figure {
   width: 100%;
   margin: 0;
-  border-radius: 4px;
   overflow: hidden;
 }
 
@@ -357,7 +354,6 @@ a {
   height: auto;
   max-height: none;
   margin: 0;
-  border-radius: 4px;
   cursor: zoom-in;
 }
 
@@ -397,7 +393,6 @@ a {
   max-width: 100%;
   height: auto;
   margin: 0;
-  border-radius: 4px;
   cursor: zoom-in;
 }
 
@@ -425,7 +420,6 @@ a {
   aspect-ratio: 1 / 1;
   padding: 0;
   border: 1px solid #eeeeee;
-  border-radius: 2px;
   background-color: #f7f7f7;
   overflow: hidden;
   cursor: zoom-in;
