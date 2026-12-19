@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project — Park Jaeho</title>
+  <meta name="description" content="Architecture project details by Park Jaeho.">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="park jaeho">
+  <meta property="og:title" content="project — park jaeho">
+  <meta property="og:description" content="Architecture project details by Park Jaeho.">
+  <meta property="og:url" content="https://parkjaeho.kr/project.html">
+  <meta property="og:image" content="https://parkjaeho.kr/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css">
@@ -29,19 +41,30 @@
         <div class="project-lead-media">
           <figure class="project-figure has-img">
             <img id="p-main-img" src="" alt="" decoding="async" fetchpriority="high">
+            <figcaption class="editorial-caption" id="p-main-caption"></figcaption>
           </figure>
         </div>
 
         <div class="project-side-details">
           <h1 class="side-title" id="p-title"></h1>
           <p class="side-subtitle" id="p-subtitle"></p>
-          <div id="p-details"></div>
+          <div class="side-lead" id="p-lead"></div>
         </div>
       </div>
 
       <div class="project-body-column">
         <div class="md-content" id="p-md-body"></div>
       </div>
+
+      <section class="project-note-section" id="p-note-section" style="display: none;">
+        <h2 class="project-note-title">Note</h2>
+        <div class="project-note-body" id="p-note-body"></div>
+      </section>
+
+      <section class="project-credits-section" id="p-credits-section" style="display: none;">
+        <h2 class="project-credits-title">project info</h2>
+        <div class="project-credits-grid" id="p-details"></div>
+      </section>
 
       <section class="project-gallery-section" id="p-gallery-section" style="display: none;">
         <h2 class="project-gallery-title">Project gallery</h2>
@@ -112,7 +135,7 @@
         return { src: img.src, alt: img.alt || "" };
       });
 
-      if (galleryItems.length === 0) {
+      if (galleryItems.length <= 5) {
         gallerySection.style.display = "none";
         return;
       }
@@ -189,10 +212,28 @@
       document.getElementById("p-title").textContent = project.title || "";
 
       const subtitleEl = document.getElementById("p-subtitle");
-      if (project.detailSubtitle && project.detailSubtitle !== "-") {
-        subtitleEl.textContent = project.detailSubtitle;
+      const subText = project.detailSubtitle && project.detailSubtitle !== "-" ? project.detailSubtitle : "";
+      if (subText) {
+        subtitleEl.textContent = subText;
       } else {
         subtitleEl.remove();
+      }
+
+      const mainCaptionEl = document.getElementById("p-main-caption");
+      if (!isInsightProject && project.mainCaption) {
+        mainCaptionEl.textContent = project.mainCaption;
+      } else {
+        mainCaptionEl.remove();
+      }
+
+      const leadEl = document.getElementById("p-lead");
+      if (!isInsightProject && (project.leadKo || project.leadEn)) {
+        leadEl.innerHTML = [
+          project.leadKo ? `<p class="side-lead-ko">${escapeHtml(project.leadKo)}</p>` : "",
+          project.leadEn ? `<p class="side-lead-en">${escapeHtml(project.leadEn)}</p>` : ""
+        ].join("");
+      } else {
+        leadEl.remove();
       }
 
       const mainImg = document.getElementById("p-main-img");
@@ -298,13 +339,15 @@
         }
       }
 
+      const creditsSection = document.getElementById("p-credits-section");
       const detailsEl = document.getElementById("p-details");
       const detailEntries = (Array.isArray(project.details)
         ? project.details.map(d => [d.label, d.value])
         : Object.entries(project.details || {}))
         .filter(([, value]) => value && String(value).trim() !== "-");
 
-      if (detailEntries.length > 0) {
+      if (!isInsightProject && detailEntries.length > 0) {
+        creditsSection.style.display = "block";
         detailsEl.innerHTML = detailEntries.map(([label, value]) => `
           <div class="detail-item">
             <div class="detail-label">${escapeHtml(label)}</div>
@@ -312,7 +355,19 @@
           </div>
         `).join("");
       } else {
-        detailsEl.remove();
+        creditsSection.remove();
+      }
+
+      const noteSection = document.getElementById("p-note-section");
+      const noteBody = document.getElementById("p-note-body");
+      if (!isInsightProject && (project.noteKo || project.noteEn)) {
+        noteSection.style.display = "block";
+        noteBody.innerHTML = [
+          project.noteKo ? `<p class="note-ko">${escapeHtml(project.noteKo)}</p>` : "",
+          project.noteEn ? `<p class="note-en">${escapeHtml(project.noteEn)}</p>` : ""
+        ].join("");
+      } else {
+        noteSection.remove();
       }
 
       buildGallery();
@@ -320,7 +375,7 @@
       function formatEditorialMedia(mdBody) {
         if (isInsightProject) return;
 
-        // Convert image-only paragraphs into .media-row blocks (explicit Markdown grouping)
+        // Convert image-only paragraphs into .media-row blocks with clean captions under each image
         const paragraphs = Array.from(mdBody.querySelectorAll("p"));
         paragraphs.forEach(p => {
           const imgs = Array.from(p.querySelectorAll("img"));
@@ -336,8 +391,46 @@
           const row = document.createElement("div");
           const colCount = Math.min(imgs.length, 3);
           row.className = `media-row cols-${colCount}`;
-          imgs.forEach(img => row.appendChild(img));
+          imgs.forEach(img => {
+            const fig = document.createElement("figure");
+            fig.className = "editorial-fig";
+            fig.appendChild(img);
+            const capText = (img.alt || "").trim();
+            if (capText && !/^\d+$/.test(capText)) {
+              const cap = document.createElement("figcaption");
+              cap.className = "editorial-caption";
+              cap.textContent = capText;
+              fig.appendChild(cap);
+            }
+            row.appendChild(fig);
+          });
           p.replaceWith(row);
+        });
+
+        // Pair Korean block + immediately following English blockquote into 2-column bilingual layout
+        const quotes = Array.from(mdBody.querySelectorAll("blockquote"));
+        quotes.forEach(bq => {
+          const prev = bq.previousElementSibling;
+          const isTextEl = prev && (prev.tagName === "P" || prev.tagName === "UL" || prev.tagName === "OL");
+          const wrap = document.createElement("div");
+          wrap.className = "bilingual-block";
+
+          const koCol = document.createElement("div");
+          koCol.className = "bilingual-ko";
+          const enCol = document.createElement("div");
+          enCol.className = "bilingual-en";
+
+          if (isTextEl) {
+            prev.replaceWith(wrap);
+            koCol.appendChild(prev);
+          } else {
+            bq.replaceWith(wrap);
+          }
+          while (bq.firstChild) enCol.appendChild(bq.firstChild);
+          if (bq.parentNode) bq.remove();
+
+          wrap.appendChild(koCol);
+          wrap.appendChild(enCol);
         });
 
         // Cap only genuinely tall portrait single images cleanly to text-column width (independent of viewport vh)
@@ -363,7 +456,7 @@
           .then(res => res.ok ? res.text() : "")
           .then(text => {
             if (!text) return;
-            const safeMd = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
+            const safeMd = text.replace(/^\uFEFF/, "").replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
               const cleanUrl = url.trim().replace(/^(\.\.\/)+|^\/+/, "");
               return `![${alt}](${encodeURI(cleanUrl)})`;
             });

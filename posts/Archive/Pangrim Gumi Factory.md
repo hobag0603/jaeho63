@@ -1,4 +1,3 @@
-﻿![01](../../images/Archive/Pangrim Gumi Factory/01.jpg)
+![Gumi Industrial Complex Aerial View (2026)](../../images/Archive/Pangrim Gumi Factory/01.jpg)
 
-![02](../../images/Archive/Pangrim Gumi Factory/02.jpg)
-
+![Typological 3D Archive — 15 Historic Factory Structures (1973 — 2026)](../../images/Archive/Pangrim Gumi Factory/02.jpg)

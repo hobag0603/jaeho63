@@ -1,4 +1,1 @@
-﻿![01](../../images/Competition/Gunsan/01.jpg)
-
-![02](../../images/Competition/Gunsan/02.jpg)
-
+![Board 02 — Ground Floor Plan, Sections & Courtyard Perspectives](../../images/Competition/Gunsan/02.jpg)

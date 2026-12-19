@@ -1,6 +1,3 @@
-﻿![01](../../images/Competition/RGG/01.jpg)
+![Board 02 — Variable Folly System & Perspectives](../../images/Competition/RGG/02.jpg)
 
-![02](../../images/Competition/RGG/02.jpg)
-
-![03](../../images/Competition/RGG/03.jpg)
-
+![Board 03 — Road Diet, Slow Loop & Pedestrian Nodes](../../images/Competition/RGG/03.jpg)
