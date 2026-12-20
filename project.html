@@ -17,70 +17,47 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="header">
-    <a href="index.html" class="brand">park jaeho</a>
-    <nav class="nav">
-      <a href="works.html" class="active">works</a>
-      <a href="about.html">about</a>
-      <a href="contact.html">contact</a>
-    </nav>
+  <header class="site-header">
+    <div class="brand"><a href="index.html">Park Jaeho</a></div>
+    <nav class="site-nav"><a class="nav-current" href="works.html">[work]</a> / <a href="about.html">about</a> / <a href="contact.html">contact</a></nav>
   </header>
 
-  <nav class="project-sticky-nav" aria-label="프로젝트 이동">
-    <a href="works.html" class="project-back-link" id="p-back-link">&lt;&lt; all works</a>
-    <a href="#" class="project-next-link" id="p-next-link">something else? &gt;&gt;</a>
+  <nav class="inline-nav" aria-label="프로젝트 이동">
+    <a href="works.html" id="p-back-link">back</a>
   </nav>
 
-  <main class="container">
-    <div class="project-detail">
-      <div class="project-lead-grid">
-        <div class="project-lead-media">
-          <figure class="project-figure has-img">
-            <img id="p-main-img" src="" alt="" decoding="async" fetchpriority="high">
-            <figcaption class="editorial-caption" id="p-main-caption"></figcaption>
-          </figure>
+  <main>
+    <article id="project-article">
+      <div id="p-layout">
+        <div id="p-media-col">
+          <div class="text-col" id="p-header-block">
+            <h1 id="p-title"></h1>
+            <p id="p-subtitle"></p>
+          </div>
+          <div class="project-media media-wide" id="p-media"></div>
         </div>
-
-        <div class="project-side-details">
-          <h1 class="side-title" id="p-title"></h1>
-          <p class="side-subtitle" id="p-subtitle"></p>
-          <div class="side-lead" id="p-lead"></div>
+        <div id="p-text-col">
+          <div class="text-col" id="p-lead"></div>
+          <div class="md-body" id="p-md-body"></div>
         </div>
       </div>
 
-      <div class="project-body-column">
-        <div class="md-content" id="p-md-body"></div>
-      </div>
-
-      <section class="project-note-section" id="p-note-section" style="display: none;">
-        <h2 class="project-note-title">Note</h2>
-        <div class="project-note-body" id="p-note-body"></div>
+      <section class="text-col" id="p-note-section" hidden>
+        <div class="rule" aria-hidden="true">--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------</div>
+        <h2>note</h2>
+        <div id="p-note-body"></div>
       </section>
 
-      <section class="project-credits-section" id="p-credits-section" style="display: none;">
-        <h2 class="project-credits-title">project info</h2>
-        <div class="project-credits-grid" id="p-details"></div>
+      <section class="text-col" id="p-credits-section" hidden>
+        <div class="rule" aria-hidden="true">--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------</div>
+        <h2>project info</h2>
+        <ul id="p-details"></ul>
       </section>
-
-      <section class="project-gallery-section" id="p-gallery-section" style="display: none;">
-        <h2 class="project-gallery-title">Project gallery</h2>
-        <div class="project-gallery-grid" id="p-gallery-grid"></div>
-      </section>
-    </div>
+    </article>
   </main>
-
-  <!-- 라이트박스 -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
-    <button class="lightbox-btn lightbox-close" id="lightbox-close" aria-label="닫기">x</button>
-    <button class="lightbox-btn lightbox-prev" id="lightbox-prev" aria-label="이전">&lt;</button>
-    <img id="lightbox-img" src="" alt="">
-    <button class="lightbox-btn lightbox-next" id="lightbox-next" aria-label="다음">&gt;</button>
-    <div class="lightbox-counter" id="lightbox-counter"></div>
-  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
   <script src="data.js"></script>
@@ -91,6 +68,17 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+
+    const safeEncodePath = (url) => {
+      const clean = String(url ?? "").trim().replace(/^(\.\.\/)+|^\/+/, "");
+      if (!clean) return "";
+      try {
+        return encodeURI(decodeURI(clean));
+      } catch {
+        return encodeURI(clean);
+      }
+    };
+
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
     const project = PROJECTS.find(p => p.id === id) || PROJECTS[0];
@@ -99,116 +87,68 @@
       { key: "academic", prefix: "studio-" },
       { key: "archive", prefix: "archive-" },
       { key: "competition", prefix: "comp-" },
-      { key: "insight", prefix: "insight-" }
+      { key: "insight", prefix: "insight-" },
+      { key: "graphic", prefix: "graphic-" },
+      { key: "furniture", prefix: "furniture-" }
     ];
 
-    const lightbox = document.getElementById("lightbox");
-    const lbImg = document.getElementById("lightbox-img");
-    const lbCounter = document.getElementById("lightbox-counter");
-    const lbPrev = document.getElementById("lightbox-prev");
-    const lbNext = document.getElementById("lightbox-next");
-    const lbClose = document.getElementById("lightbox-close");
-
-    let galleryItems = [];
-    let currentIndex = 0;
     let isInsightProject = false;
     let insightSlides = [];
     let slideIndex = 0;
     let stepInsightSlide = () => {};
 
-    function buildGallery() {
-      const gallerySection = document.getElementById("p-gallery-section");
-      const galleryGrid = document.getElementById("p-gallery-grid");
+    function makeFigure(src, alt, captionText, eager) {
+      const safeSrc = safeEncodePath(src);
+      const safeAlt = escapeHtml(alt || "");
+      const loadingAttr = eager ? `fetchpriority="high"` : `loading="lazy"`;
+      const capHtml = captionText ? `<figcaption>${escapeHtml(captionText)}</figcaption>` : "";
+      return `<figure><a href="${safeSrc}" target="_blank" rel="noopener"><img src="${safeSrc}" alt="${safeAlt}" decoding="async" ${loadingAttr}></a>${capHtml}</figure>`;
+    }
 
-      if (isInsightProject) {
-        galleryItems = insightSlides.slice();
-        gallerySection.style.display = "none";
-        return;
-      }
+    function formatMarkdownVertical(mdBody) {
+      const paragraphs = Array.from(mdBody.querySelectorAll("p"));
+      paragraphs.forEach(p => {
+        const imgs = Array.from(p.querySelectorAll("img"));
+        if (imgs.length === 0) return;
 
-      const imgs = Array.from(
-        document.querySelectorAll(".project-figure img, .md-content img")
-      ).filter(img => img.getAttribute("src"));
+        const hasOtherContent = Array.from(p.childNodes).some(node => {
+          if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim().length > 0;
+          if (node.nodeType === Node.ELEMENT_NODE) return node.tagName !== "IMG" && node.tagName !== "BR";
+          return false;
+        });
+        if (hasOtherContent) return;
 
-      galleryItems = imgs.map((img, idx) => {
-        img.dataset.galleryIndex = idx;
-        return { src: img.src, alt: img.alt || "" };
+        const frag = document.createDocumentFragment();
+        imgs.forEach(img => {
+          const fig = document.createElement("figure");
+          const link = document.createElement("a");
+          link.href = img.getAttribute("src") || "";
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.appendChild(img);
+          fig.appendChild(link);
+
+          const capText = (img.alt || "").trim();
+          if (capText && !/^\d+$/.test(capText)) {
+            const cap = document.createElement("figcaption");
+            cap.textContent = capText;
+            fig.appendChild(cap);
+          }
+          frag.appendChild(fig);
+        });
+
+        p.replaceWith(frag);
       });
-
-      if (galleryItems.length <= 5) {
-        gallerySection.style.display = "none";
-        return;
-      }
-
-      gallerySection.style.display = "block";
-      galleryGrid.innerHTML = galleryItems.map((item, idx) => `
-        <button type="button" class="gallery-item" data-gallery-index="${idx}" aria-label="이미지 ${idx + 1} 확대">
-          <img src="${item.src}" alt="${escapeHtml(item.alt)}" loading="lazy" decoding="async">
-        </button>
-      `).join("");
-    }
-
-    function openLightboxByIndex(idx) {
-      if (idx < 0 || idx >= galleryItems.length) return;
-      currentIndex = idx;
-      updateLightbox();
-      lightbox.classList.add("open");
-      document.body.style.overflow = "hidden";
-    }
-
-    function updateLightbox() {
-      const item = galleryItems[currentIndex];
-      lbImg.src = item.src;
-      lbImg.alt = item.alt;
-
-      lbPrev.style.display = currentIndex > 0 ? "block" : "none";
-      lbNext.style.display = currentIndex < galleryItems.length - 1 ? "block" : "none";
-      lbCounter.textContent = galleryItems.length > 1
-        ? `${currentIndex + 1} / ${galleryItems.length}`
-        : "";
-    }
-
-    function closeLightbox() {
-      lightbox.classList.remove("open");
-      lbImg.src = "";
-      document.body.style.overflow = "";
-    }
-
-    function stepLightbox(delta) {
-      const nextIndex = currentIndex + delta;
-      if (nextIndex < 0 || nextIndex >= galleryItems.length) return;
-      currentIndex = nextIndex;
-      updateLightbox();
     }
 
     if (project) {
       const currentCat = categoryMap.find(c => project.id.startsWith(c.prefix));
-      const backLink = document.getElementById("p-back-link");
-      backLink.href = currentCat ? `works.html?open=${currentCat.key}` : "works.html";
-
-      const nextLink = document.getElementById("p-next-link");
-      const sameCatProjects = currentCat
-        ? PROJECTS.filter(p => p.id.startsWith(currentCat.prefix))
-        : PROJECTS;
-      const targetList = sameCatProjects.length > 1 ? sameCatProjects : PROJECTS;
-      const idxInList = targetList.findIndex(p => p.id === project.id);
-
-      if (targetList.length > 1) {
-        const nextProject = targetList[(idxInList + 1) % targetList.length];
-        nextLink.href = `project.html?id=${nextProject.id}`;
-        nextLink.title = nextProject.title;
-      } else {
-        nextLink.remove();
-      }
+      const backHref = currentCat ? `works.html?open=${currentCat.key}` : "works.html";
+      document.getElementById("p-back-link").href = backHref;
 
       isInsightProject = project.id.startsWith("insight-");
-      if (isInsightProject) {
-        document.querySelector(".project-detail").classList.add("is-insight");
-        document.querySelector(".project-side-details").appendChild(document.getElementById("p-md-body"));
-        document.querySelector(".project-body-column").remove();
-      }
 
-      document.title = `${project.title} — Park Jaeho`;
+      document.title = `${project.title} — park jaeho`;
       document.getElementById("p-title").textContent = project.title || "";
 
       const subtitleEl = document.getElementById("p-subtitle");
@@ -219,44 +159,29 @@
         subtitleEl.remove();
       }
 
-      const mainCaptionEl = document.getElementById("p-main-caption");
-      if (!isInsightProject && project.mainCaption) {
-        mainCaptionEl.textContent = project.mainCaption;
-      } else {
-        mainCaptionEl.remove();
-      }
-
-      const leadEl = document.getElementById("p-lead");
-      if (!isInsightProject && (project.leadKo || project.leadEn)) {
-        leadEl.innerHTML = [
-          project.leadKo ? `<p class="side-lead-ko">${escapeHtml(project.leadKo)}</p>` : "",
-          project.leadEn ? `<p class="side-lead-en">${escapeHtml(project.leadEn)}</p>` : ""
-        ].join("");
-      } else {
-        leadEl.remove();
-      }
-
-      const mainImg = document.getElementById("p-main-img");
+      const layoutEl = document.getElementById("p-layout");
+      const mediaCol = document.getElementById("p-media-col");
+      const textCol = document.getElementById("p-text-col");
+      const mediaEl = document.getElementById("p-media");
       const mainSrc = project.mainImage || (project.path ? `images/${project.path}/thumb.jpg` : "");
-      if (mainSrc) {
-        mainImg.src = encodeURI(mainSrc);
-        mainImg.alt = project.title;
-      }
 
       if (isInsightProject) {
-        if (mainSrc) insightSlides.push({ src: encodeURI(mainSrc), alt: project.title });
+        layoutEl.className = "insight-layout";
+        mediaCol.className = "insight-media";
+        textCol.className = "insight-text";
+        textCol.prepend(document.getElementById("p-header-block"));
+
+        if (mainSrc) insightSlides.push({ src: safeEncodePath(mainSrc), alt: project.title });
         if (typeof INSIGHT_IMAGES !== "undefined" && INSIGHT_IMAGES[project.id]) {
           INSIGHT_IMAGES[project.id].forEach((src, i) => {
-            insightSlides.push({ src: encodeURI(src), alt: `${project.title} ${i + 2}` });
+            insightSlides.push({ src: safeEncodePath(src), alt: `${project.title} ${i + 2}` });
           });
         }
 
         if (insightSlides.length > 0) {
-          mainImg.dataset.galleryIndex = "0";
-          if (insightSlides.length > 1) {
-            const mediaWrap = document.querySelector(".project-lead-media");
-            const figure = mediaWrap.querySelector(".project-figure");
-
+          if (insightSlides.length === 1) {
+            mediaEl.innerHTML = makeFigure(insightSlides[0].src, insightSlides[0].alt, "", true);
+          } else {
             const slider = document.createElement("div");
             slider.className = "insight-slider";
 
@@ -265,49 +190,52 @@
 
             const prevBtn = document.createElement("button");
             prevBtn.type = "button";
-            prevBtn.className = "slider-btn slider-prev";
+            prevBtn.className = "slider-btn";
             prevBtn.setAttribute("aria-label", "이전");
             prevBtn.textContent = "<";
 
+            const fig = document.createElement("figure");
+            const imgLink = document.createElement("a");
+            imgLink.target = "_blank";
+            imgLink.rel = "noopener";
+            const slideImg = document.createElement("img");
+            slideImg.decoding = "async";
+            slideImg.setAttribute("fetchpriority", "high");
+            imgLink.appendChild(slideImg);
+            fig.appendChild(imgLink);
+
             const nextBtn = document.createElement("button");
             nextBtn.type = "button";
-            nextBtn.className = "slider-btn slider-next";
+            nextBtn.className = "slider-btn";
             nextBtn.setAttribute("aria-label", "다음");
             nextBtn.textContent = ">";
 
             const dotsWrap = document.createElement("div");
             dotsWrap.className = "slider-dots";
+
+            const updateSlide = () => {
+              const item = insightSlides[slideIndex];
+              slideImg.src = item.src;
+              slideImg.alt = item.alt;
+              imgLink.href = item.src;
+              prevBtn.style.visibility = slideIndex > 0 ? "visible" : "hidden";
+              nextBtn.style.visibility = slideIndex < insightSlides.length - 1 ? "visible" : "hidden";
+              dotBtns.forEach((d, idx) => d.classList.toggle("is-active", idx === slideIndex));
+            };
+
             const dotBtns = insightSlides.map((_, idx) => {
               const dot = document.createElement("button");
               dot.type = "button";
               dot.className = "slider-dot";
               dot.textContent = "o";
               dot.setAttribute("aria-label", `슬라이드 ${idx + 1}`);
-              dot.addEventListener("click", (e) => {
-                e.stopPropagation();
+              dot.addEventListener("click", () => {
                 slideIndex = idx;
                 updateSlide();
               });
               dotsWrap.appendChild(dot);
               return dot;
             });
-
-            stage.appendChild(prevBtn);
-            stage.appendChild(figure);
-            stage.appendChild(nextBtn);
-            slider.appendChild(stage);
-            slider.appendChild(dotsWrap);
-            mediaWrap.appendChild(slider);
-
-            const updateSlide = () => {
-              const item = insightSlides[slideIndex];
-              mainImg.src = item.src;
-              mainImg.alt = item.alt;
-              mainImg.dataset.galleryIndex = String(slideIndex);
-              prevBtn.style.display = slideIndex > 0 ? "block" : "none";
-              nextBtn.style.display = slideIndex < insightSlides.length - 1 ? "block" : "none";
-              dotBtns.forEach((d, idx) => d.classList.toggle("is-active", idx === slideIndex));
-            };
 
             stepInsightSlide = (delta) => {
               const next = slideIndex + delta;
@@ -316,14 +244,8 @@
               updateSlide();
             };
 
-            prevBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              stepInsightSlide(-1);
-            });
-            nextBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              stepInsightSlide(1);
-            });
+            prevBtn.addEventListener("click", () => stepInsightSlide(-1));
+            nextBtn.addEventListener("click", () => stepInsightSlide(1));
 
             let touchStartX = 0;
             stage.addEventListener("touchstart", (e) => {
@@ -334,9 +256,43 @@
               if (Math.abs(dx) > 40) stepInsightSlide(dx < 0 ? 1 : -1);
             }, { passive: true });
 
+            stage.appendChild(prevBtn);
+            stage.appendChild(fig);
+            stage.appendChild(nextBtn);
+            slider.appendChild(stage);
+            slider.appendChild(dotsWrap);
+            mediaEl.appendChild(slider);
             updateSlide();
           }
+        } else {
+          mediaEl.remove();
         }
+      } else if (mainSrc) {
+        mediaEl.innerHTML = makeFigure(mainSrc, project.title, project.mainCaption || "", true);
+      } else {
+        mediaEl.remove();
+      }
+
+      const leadEl = document.getElementById("p-lead");
+      if (!isInsightProject && (project.leadKo || project.leadEn)) {
+        leadEl.innerHTML = [
+          project.leadKo ? `<p>${escapeHtml(project.leadKo)}</p>` : "",
+          project.leadEn ? `<p>${escapeHtml(project.leadEn)}</p>` : ""
+        ].join("");
+      } else {
+        leadEl.remove();
+      }
+
+      const noteSection = document.getElementById("p-note-section");
+      const noteBody = document.getElementById("p-note-body");
+      if (!isInsightProject && (project.noteKo || project.noteEn)) {
+        noteSection.hidden = false;
+        noteBody.innerHTML = [
+          project.noteKo ? `<p>${escapeHtml(project.noteKo)}</p>` : "",
+          project.noteEn ? `<p>${escapeHtml(project.noteEn)}</p>` : ""
+        ].join("");
+      } else {
+        noteSection.remove();
       }
 
       const creditsSection = document.getElementById("p-credits-section");
@@ -347,118 +303,22 @@
         .filter(([, value]) => value && String(value).trim() !== "-");
 
       if (!isInsightProject && detailEntries.length > 0) {
-        creditsSection.style.display = "block";
-        detailsEl.innerHTML = detailEntries.map(([label, value]) => `
-          <div class="detail-item">
-            <div class="detail-label">${escapeHtml(label)}</div>
-            <div class="detail-value">${escapeHtml(value)}</div>
-          </div>
-        `).join("");
+        creditsSection.hidden = false;
+        detailsEl.innerHTML = detailEntries
+          .map(([label, value]) => `<li>${escapeHtml(label)}: ${escapeHtml(value)}</li>`)
+          .join("");
       } else {
         creditsSection.remove();
       }
 
-      const noteSection = document.getElementById("p-note-section");
-      const noteBody = document.getElementById("p-note-body");
-      if (!isInsightProject && (project.noteKo || project.noteEn)) {
-        noteSection.style.display = "block";
-        noteBody.innerHTML = [
-          project.noteKo ? `<p class="note-ko">${escapeHtml(project.noteKo)}</p>` : "",
-          project.noteEn ? `<p class="note-en">${escapeHtml(project.noteEn)}</p>` : ""
-        ].join("");
-      } else {
-        noteSection.remove();
-      }
-
-      buildGallery();
-
-      function formatEditorialMedia(mdBody) {
-        if (isInsightProject) return;
-
-        // Convert image-only paragraphs into .media-row blocks with clean captions under each image
-        const paragraphs = Array.from(mdBody.querySelectorAll("p"));
-        paragraphs.forEach(p => {
-          const imgs = Array.from(p.querySelectorAll("img"));
-          if (imgs.length === 0) return;
-
-          const hasOtherContent = Array.from(p.childNodes).some(node => {
-            if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim().length > 0;
-            if (node.nodeType === Node.ELEMENT_NODE) return node.tagName !== "IMG" && node.tagName !== "BR";
-            return false;
-          });
-          if (hasOtherContent) return;
-
-          const row = document.createElement("div");
-          const colCount = Math.min(imgs.length, 3);
-          row.className = `media-row cols-${colCount}`;
-          imgs.forEach(img => {
-            const fig = document.createElement("figure");
-            fig.className = "editorial-fig";
-            fig.appendChild(img);
-            const capText = (img.alt || "").trim();
-            if (capText && !/^\d+$/.test(capText)) {
-              const cap = document.createElement("figcaption");
-              cap.className = "editorial-caption";
-              cap.textContent = capText;
-              fig.appendChild(cap);
-            }
-            row.appendChild(fig);
-          });
-          p.replaceWith(row);
-        });
-
-        // Pair Korean block + immediately following English blockquote into 2-column bilingual layout
-        const quotes = Array.from(mdBody.querySelectorAll("blockquote"));
-        quotes.forEach(bq => {
-          const prev = bq.previousElementSibling;
-          const isTextEl = prev && (prev.tagName === "P" || prev.tagName === "UL" || prev.tagName === "OL");
-          const wrap = document.createElement("div");
-          wrap.className = "bilingual-block";
-
-          const koCol = document.createElement("div");
-          koCol.className = "bilingual-ko";
-          const enCol = document.createElement("div");
-          enCol.className = "bilingual-en";
-
-          if (isTextEl) {
-            prev.replaceWith(wrap);
-            koCol.appendChild(prev);
-          } else {
-            bq.replaceWith(wrap);
-          }
-          while (bq.firstChild) enCol.appendChild(bq.firstChild);
-          if (bq.parentNode) bq.remove();
-
-          wrap.appendChild(koCol);
-          wrap.appendChild(enCol);
-        });
-
-        // Cap only genuinely tall portrait single images cleanly to text-column width (independent of viewport vh)
-        const classifySingle = (row, img) => {
-          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-            if (img.naturalWidth / img.naturalHeight < 0.75) {
-              row.classList.add("is-portrait");
-            }
-          }
-        };
-
-        mdBody.querySelectorAll(".media-row.cols-1").forEach(row => {
-          const img = row.querySelector("img");
-          if (!img) return;
-          if (img.complete) classifySingle(row, img);
-          else img.addEventListener("load", () => classifySingle(row, img), { once: true });
-        });
-      }
-
       const mdPath = project.mdFile || (project.path ? `posts/${project.path}.md` : "");
       if (mdPath) {
-        fetch(encodeURI(mdPath))
+        fetch(safeEncodePath(mdPath))
           .then(res => res.ok ? res.text() : "")
           .then(text => {
             if (!text) return;
             const safeMd = text.replace(/^\uFEFF/, "").replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
-              const cleanUrl = url.trim().replace(/^(\.\.\/)+|^\/+/, "");
-              return `![${alt}](${encodeURI(cleanUrl)})`;
+              return `![${alt}](${safeEncodePath(url)})`;
             });
             const mdBody = document.getElementById("p-md-body");
             mdBody.innerHTML = marked.parse(safeMd);
@@ -466,40 +326,15 @@
               img.decoding = "async";
               if (idx > 3) img.loading = "lazy";
             });
-            formatEditorialMedia(mdBody);
-            buildGallery();
+            if (!isInsightProject) {
+              formatMarkdownVertical(mdBody);
+            }
           })
           .catch(() => {});
       }
     }
 
-    document.querySelector(".project-detail").addEventListener("click", (e) => {
-      const target = e.target.closest("[data-gallery-index]");
-      if (!target) return;
-      const idx = Number(target.dataset.galleryIndex);
-      if (!Number.isNaN(idx)) openLightboxByIndex(idx);
-    });
-
-    lbClose.addEventListener("click", closeLightbox);
-    lbPrev.addEventListener("click", (e) => {
-      e.stopPropagation();
-      stepLightbox(-1);
-    });
-    lbNext.addEventListener("click", (e) => {
-      e.stopPropagation();
-      stepLightbox(1);
-    });
-    lightbox.addEventListener("click", (e) => {
-      if (e.target === lightbox || e.target === lbImg) closeLightbox();
-    });
-
     window.addEventListener("keydown", (e) => {
-      if (lightbox.classList.contains("open")) {
-        if (e.key === "Escape") closeLightbox();
-        else if (e.key === "ArrowLeft") stepLightbox(-1);
-        else if (e.key === "ArrowRight") stepLightbox(1);
-        return;
-      }
       if (isInsightProject && insightSlides.length > 1) {
         if (e.key === "ArrowLeft") stepInsightSlide(-1);
         else if (e.key === "ArrowRight") stepInsightSlide(1);

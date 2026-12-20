@@ -16,22 +16,15 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <header class="header">
-    <a href="index.html" class="brand">park jaeho</a>
-    <nav class="nav">
-      <a href="works.html" class="active">works</a>
-      <a href="about.html">about</a>
-      <a href="contact.html">contact</a>
-    </nav>
+  <header class="site-header">
+    <div class="brand"><a href="index.html">Park Jaeho</a></div>
+    <nav class="site-nav"><span class="nav-current">[work]</span> / <a href="about.html">about</a> / <a href="contact.html">contact</a></nav>
   </header>
 
-  <main class="container" id="works-container"></main>
+  <main id="works-container"></main>
 
   <script src="data.js"></script>
   <script>
@@ -45,6 +38,11 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
+    const safeEncodePath = (path) => {
+      if (!path) return "";
+      try { return encodeURI(decodeURI(path)); } catch { return encodeURI(path); }
+    };
+
     const toThumbWebp = (path) => {
       if (!path || !path.startsWith("images/")) return path;
       return `images/_thumbs/${path.slice("images/".length).replace(/\.(jpe?g|png)$/i, ".webp")}`;
@@ -54,64 +52,59 @@
       { key: "academic", title: "academic", filter: p => p.id.startsWith("studio-") },
       { key: "archive", title: "archive", filter: p => p.id.startsWith("archive-") },
       { key: "competition", title: "competition", filter: p => p.id.startsWith("comp-") },
-      { key: "insight", title: "insight", filter: p => p.id.startsWith("insight-") }
+      { key: "insight", title: "insight", filter: p => p.id.startsWith("insight-") },
+      { key: "graphic", title: "graphic", filter: p => p.id.startsWith("graphic-") },
+      { key: "furniture", title: "furniture", filter: p => p.id.startsWith("furniture-") }
     ];
 
     let activeKey = sections.some(s => s.key === openKey) ? openKey : sections[0].key;
 
-    container.innerHTML = `
-      <nav class="works-nav" aria-label="작업 카테고리" role="tablist">
-        ${sections.map(sec => `
-          <button type="button" class="works-tab${sec.key === activeKey ? " active" : ""}" data-key="${sec.key}" role="tab" aria-selected="${sec.key === activeKey}">
-            ${sec.title}
-          </button>
-        `).join("")}
-      </nav>
-      <div class="work-grid" id="works-grid" role="tabpanel"></div>
-    `;
-
-    const grid = document.getElementById("works-grid");
-    const tabs = Array.from(container.querySelectorAll(".works-tab"));
-
-    function renderCategory(key) {
+    function render(key) {
       const sec = sections.find(s => s.key === key) || sections[0];
       activeKey = sec.key;
 
-      tabs.forEach(btn => {
-        const isActive = btn.dataset.key === activeKey;
-        btn.classList.toggle("active", isActive);
-        btn.setAttribute("aria-selected", String(isActive));
-      });
+      const navHtml = sections.map(s => {
+        if (s.key === activeKey) {
+          return `<span class="nav-current">[${s.title}]</span>`;
+        }
+        return `<a href="works.html?open=${s.key}" data-key="${s.key}">${s.title}</a>`;
+      }).join(" / ");
 
       const items = PROJECTS.filter(sec.filter);
-      grid.innerHTML = items.map(p => {
-        const fallbackThumb = p.mainImage || (p.path ? `images/${p.path}/thumb.jpg` : "");
-        const fastThumb = toThumbWebp(fallbackThumb);
-        const safeTitle = escapeHtml(p.title);
-        const safeSub = escapeHtml(p.subtitle || "");
-        return `
-          <a href="project.html?id=${encodeURIComponent(p.id)}" class="work-card">
-            <div class="thumb-wrap">
-              <span class="thumb-placeholder">준비중</span>
-              ${fallbackThumb ? `<img src="${encodeURI(fastThumb)}" data-fallback="${encodeURI(fallbackThumb)}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fallback;}else{this.style.display='none';}">` : ""}
-            </div>
-            <div class="work-info">
-              <div class="work-title">${safeTitle}</div>
-              <div class="work-sub">${safeSub}</div>
-            </div>
-          </a>
-        `;
-      }).join("");
+      const bodyHtml = items.length === 0
+        ? `<p class="text-col">empty</p>`
+        : `<div class="works-grid">${items.map(p => {
+            const fallbackThumb = p.mainImage || (p.path ? `images/${p.path}/thumb.jpg` : "");
+            const fastThumb = toThumbWebp(fallbackThumb);
+            const safeTitle = escapeHtml(p.title);
+            const sub = (p.subtitle && String(p.subtitle).trim() !== "-") ? escapeHtml(p.subtitle) : "";
+            const href = `project.html?id=${encodeURIComponent(p.id)}`;
+            return `
+              <div class="work-item">
+                ${fallbackThumb ? `<a href="${href}"><img src="${safeEncodePath(fastThumb)}" data-fallback="${safeEncodePath(fallbackThumb)}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fallback;}else{this.style.display='none';}"></a>` : ""}
+                <div><a href="${href}">${safeTitle}</a></div>
+                ${sub ? `<div class="work-meta">${sub}</div>` : ""}
+              </div>
+            `;
+          }).join("")}</div>`;
+
+      container.innerHTML = `
+        <nav class="inline-nav" aria-label="작업 카테고리">
+          <div>${navHtml}</div>
+        </nav>
+        ${bodyHtml}
+      `;
     }
 
-    renderCategory(activeKey);
+    render(activeKey);
 
     container.addEventListener("click", (e) => {
-      const tab = e.target.closest(".works-tab");
-      if (!tab) return;
-      const key = tab.dataset.key;
+      const link = e.target.closest("a[data-key]");
+      if (!link) return;
+      e.preventDefault();
+      const key = link.dataset.key;
       if (!key || key === activeKey) return;
-      renderCategory(key);
+      render(key);
       const url = new URL(window.location.href);
       url.searchParams.set("open", key);
       history.replaceState(null, "", url);
